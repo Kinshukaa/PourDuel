@@ -1,6 +1,6 @@
 # Pour Duel
 
-A head-to-head pouring strategy game with Solo AI and online friend duels.
+A head-to-head pouring strategy game with Solo AI and online friend duels, inspired by the viral gatorade pouring game.
 
 ## Live app
 https://pour-duel.hatchable.site
