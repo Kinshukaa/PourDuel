@@ -15,6 +15,7 @@ export default async function(req,res){
  try{
   const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   await email.send({to:'kinshukaa@gmail.com',subject:'New Pour Duel feedback: '+category,text:'A new Pour Duel feedback submission was received.\nType: '+category+'\nGame name: '+(gameName||'Not provided')+'\nContact: '+(contact||'Not provided')+'\n\n'+message+'\n\nOpen your private inbox: https://pour-duel.hatchable.site/admin-feedback.html',html:'<h2>New Pour Duel feedback</h2><p><b>Type:</b> '+safe(category)+'</p><p><b>Game name:</b> '+safe(gameName||'Not provided')+'</p><p><b>Contact:</b> '+safe(contact||'Not provided')+'</p><p>'+safe(message).replace(/\n/g,'<br>')+'</p><p><a href="https://pour-duel.hatchable.site/admin-feedback.html">Open private feedback inbox</a></p>'});
+ console.log('Pour Duel feedback notification email sent');
  }catch(error){console.error('Feedback email notification failed',error);}
  return res.json({ok:true});
 }
