@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100d1c"><title>Enter Pour Duel</title><style>
+:root{color-scheme:dark;--bg:#100d1c;--panel:#1b1729;--ink:#f8f5ff;--muted:#a9a2bb;--purple:#a78bfa;--cyan:#67e8f9;--line:#39324d}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#39245e 0,transparent 48%),var(--bg);color:var(--ink);font:16px Inter,system-ui,sans-serif;display:grid;place-items:center;padding:20px}.card{width:min(100%,440px);background:linear-gradient(145deg,#29223e,#191426);border:1px solid var(--line);border-radius:22px;padding:26px}.eyebrow{color:var(--cyan);font-size:10px;font-weight:900;letter-spacing:.2em}h1{font-size:42px;line-height:1;margin:14px 0}em{font-style:normal;color:var(--purple)}p{color:var(--muted);font-size:13px;line-height:1.5}input{width:100%;padding:15px;margin:10px 0;background:#211b32;border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit}button{width:100%;border:0;border-radius:12px;padding:15px;margin-top:10px;font-weight:900;cursor:pointer}.primary{background:linear-gradient(100deg,#a78bfa,#e879f9);color:#1a1029}.secondary{background:#2b2540;color:var(--ink);border:1px solid var(--line)}#msg{min-height:20px}.hidden{display:none!important}a{color:var(--cyan)}
+</style></head><body><main class="card"><div class="eyebrow">POUR DUEL · PLAYER ACCOUNT</div><h1 id="title">WELCOME<br><em>BACK.</em></h1><p id="subtitle">Sign in with a one-time code sent to your email. No password to remember.</p><form id="form"><input id="email" type="email" autocomplete="username webauthn" placeholder="Email address" required><input id="code" class="hidden" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"><button class="primary" id="submit" type="submit">SEND SIGN-IN CODE</button></form><p id="msg" role="status"></p><div id="passkeyOffer" class="hidden"><p>Add a passkey to sign in next time with your device's fingerprint, face, or screen lock.</p><button class="primary" id="addPasskey" type="button">ADD PASSKEY</button><button class="secondary" id="skipPasskey" type="button">NOT NOW</button></div><button id="back" class="secondary" type="button">BACK TO POUR DUEL</button></main><script>
+(async()=>{
+ const A=window.hatchable.auth,params=new URLSearchParams(location.search),next=params.get('next')||'/',safeNext=next.startsWith('/')&&!next.startsWith('//')?next:'/';
+ const mode=params.get('mode')==='signup'?'signup':'login';let hasPasskey=false;
+ const $=id=>document.getElementById(id),msg=s=>$('msg').textContent=s;
+ $('title').innerHTML=mode==='signup'?'CREATE YOUR<br><em>PLAYER ID.</em>':'WELCOME<br><em>BACK.</em>';
+ $('subtitle').textContent=mode==='signup'?'Create your account with an email code. You can set your player name and avatar next.':'Sign in with a one-time code sent to your email. No password to remember.';
+ $('back').onclick=()=>location.href='/';
+ if(!A){msg('Sign-in is not available. Refresh the page.');return;}
+ try{const s=await A.getSession();if(s?.user){location.replace(safeNext);return;}}catch(e){}
+ $('form').onsubmit=async e=>{e.preventDefault();$('submit').disabled=true;try{
+  if($('code').classList.contains('hidden')){
+   const r=await A.startLogin({email:$('email').value.trim()});hasPasskey=!!r.has_passkey;
+   if(hasPasskey&&A.supportsPasskeys()){try{await A.signInWithPasskey({email:$('email').value.trim()});location.replace(safeNext);return;}catch(e){}}
+   $('code').classList.remove('hidden');$('code').required=true;$('submit').textContent='VERIFY CODE';msg('We sent a code. Check your inbox.');$('code').focus();
+  }else{
+   await A.verifyCode({email:$('email').value.trim(),code:$('code').value.trim()});
+   if(!hasPasskey&&A.supportsPasskeys()&&localStorage.getItem('pd_passkey_declined')!=='1'){$('form').classList.add('hidden');$('passkeyOffer').classList.remove('hidden');return;}
+   location.replace(safeNext);
+  }
+ }catch(e){msg(e.message||'Could not sign in.');}finally{$('submit').disabled=false;}};
+ $('addPasskey').onclick=async()=>{try{await A.registerPasskey({name:'Pour Duel device'});}catch(e){}location.replace(safeNext);};
+ $('skipPasskey').onclick=()=>{localStorage.setItem('pd_passkey_declined','1');location.replace(safeNext);};
+})();
+</script></body></html>
