@@ -1,0 +1,2 @@
+ALTER TABLE duel_challenges ADD COLUMN bottle_size INTEGER NOT NULL DEFAULT 355 CHECK (bottle_size IN (355,591,828,946));
+ALTER TABLE duel_matches ADD COLUMN bottle_size INTEGER NOT NULL DEFAULT 355 CHECK (bottle_size IN (355,591,828,946));
