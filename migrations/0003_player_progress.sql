@@ -1,0 +1,1 @@
+CREATE TABLE player_progress (user_id TEXT PRIMARY KEY, progress JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
